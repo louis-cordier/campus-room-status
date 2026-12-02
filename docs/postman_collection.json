@@ -1,0 +1,198 @@
+{
+  "info": {
+    "name": "Campus Room Status API",
+    "description": "Postman collection for the Campus Room Status API (FastAPI). Covers all required v1 endpoints, filtering/sorting queries, and standardized error responses.",
+    "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json"
+  },
+  "variable": [
+    {
+      "key": "base_url",
+      "value": "http://127.0.0.1:8000/api/v1",
+      "type": "string"
+    },
+    {
+      "key": "room_code",
+      "value": "AMPHI-A",
+      "type": "string"
+    },
+    {
+      "key": "start_date",
+      "value": "2026-12-02",
+      "type": "string"
+    },
+    {
+      "key": "end_date",
+      "value": "2026-12-03",
+      "type": "string"
+    }
+  ],
+  "item": [
+    {
+      "name": "Monitoring",
+      "item": [
+        {
+          "name": "GET Health",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{base_url}}/health",
+              "host": ["{{base_url}}"],
+              "path": ["health"]
+            },
+            "description": "Returns API health status, Google Admin & Calendar API connectivity flags, last sync timestamp, and response time."
+          }
+        }
+      ]
+    },
+    {
+      "name": "Buildings",
+      "item": [
+        {
+          "name": "GET Buildings",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{base_url}}/buildings",
+              "host": ["{{base_url}}"],
+              "path": ["buildings"]
+            },
+            "description": "Lists all campus buildings with addresses and floors."
+          }
+        }
+      ]
+    },
+    {
+      "name": "Rooms",
+      "item": [
+        {
+          "name": "GET All Rooms",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{base_url}}/rooms",
+              "host": ["{{base_url}}"],
+              "path": ["rooms"]
+            },
+            "description": "Lists all rooms with their real-time availability status (available, occupied, upcoming, maintenance)."
+          }
+        },
+        {
+          "name": "GET Rooms - Filter by Building & Status",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{base_url}}/rooms?building=BAT-A&status=available",
+              "host": ["{{base_url}}"],
+              "path": ["rooms"],
+              "query": [
+                { "key": "building", "value": "BAT-A" },
+                { "key": "status", "value": "available" }
+              ]
+            }
+          }
+        },
+        {
+          "name": "GET Rooms - Filter by Type, Capacity & Sort",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{base_url}}/rooms?type=TP&capacity_min=20&sort=capacity&order=desc",
+              "host": ["{{base_url}}"],
+              "path": ["rooms"],
+              "query": [
+                { "key": "type", "value": "TP" },
+                { "key": "capacity_min", "value": "20" },
+                { "key": "sort", "value": "capacity" },
+                { "key": "order", "value": "desc" }
+              ]
+            }
+          }
+        },
+        {
+          "name": "GET Room Detail",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{base_url}}/rooms/{{room_code}}",
+              "host": ["{{base_url}}"],
+              "path": ["rooms", "{{room_code}}"]
+            },
+            "description": "Returns full details and today's schedule for a specific room."
+          }
+        },
+        {
+          "name": "GET Room Schedule (Date Range)",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{base_url}}/rooms/{{room_code}}/schedule?start={{start_date}}&end={{end_date}}",
+              "host": ["{{base_url}}"],
+              "path": ["rooms", "{{room_code}}", "schedule"],
+              "query": [
+                { "key": "start", "value": "{{start_date}}" },
+                { "key": "end", "value": "{{end_date}}" }
+              ]
+            },
+            "description": "Returns all calendar events for a room within [start, end] (YYYY-MM-DD)."
+          }
+        }
+      ]
+    },
+    {
+      "name": "Error Cases",
+      "item": [
+        {
+          "name": "404 - Room Not Found",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{base_url}}/rooms/UNKNOWN-ROOM",
+              "host": ["{{base_url}}"],
+              "path": ["rooms", "UNKNOWN-ROOM"]
+            }
+          }
+        },
+        {
+          "name": "400 - Invalid Capacity Range",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{base_url}}/rooms?capacity_min=100&capacity_max=20",
+              "host": ["{{base_url}}"],
+              "path": ["rooms"],
+              "query": [
+                { "key": "capacity_min", "value": "100" },
+                { "key": "capacity_max", "value": "20" }
+              ]
+            }
+          }
+        },
+        {
+          "name": "400 - Invalid Schedule Date Range",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{base_url}}/rooms/{{room_code}}/schedule?start=2026-12-05&end=2026-12-02",
+              "host": ["{{base_url}}"],
+              "path": ["rooms", "{{room_code}}", "schedule"],
+              "query": [
+                { "key": "start", "value": "2026-12-05" },
+                { "key": "end", "value": "2026-12-02" }
+              ]
+            }
+          }
+        }
+      ]
+    }
+  ]
+}
