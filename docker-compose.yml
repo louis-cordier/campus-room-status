@@ -1,0 +1,18 @@
+services:
+  api:
+    build:
+      context: .
+      dockerfile: Dockerfile
+    container_name: campus-room-status-api
+    ports:
+      - "8000:8000"
+    env_file:
+      - path: .env
+        required: false
+    environment:
+      USE_MOCK_DATA: ${USE_MOCK_DATA:-true}
+      CACHE_STRUCTURES_TTL_SECONDS: ${CACHE_STRUCTURES_TTL_SECONDS:-3600}
+      CACHE_EVENTS_TTL_SECONDS: ${CACHE_EVENTS_TTL_SECONDS:-180}
+    volumes:
+      - ./credentials:/app/credentials:ro
+    restart: unless-stopped
